@@ -8,24 +8,60 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import javax.swing.JOptionPane;
 
-
+/**
+ * Calculadora gráfica implementada con SWT (Standard Widget Toolkit).
+ * <p>
+ * Permite realizar las operaciones aritméticas básicas: suma, resta,
+ * multiplicación y división sobre números enteros de hasta {@value #MAX_DIGITS} dígitos.
+ * </p>
+ *
+ * @author ED_DAM_04
+ * @version 1.0
+ */
 public class Calculadora {
 
-    // Constantes
+    /** Número máximo de dígitos que puede mostrar la pantalla. */
     final int MAX_DIGITS = 5;
+
+    /** Modo en el que el usuario está introduciendo un número. */
     final int MODE_ENTRADA = 0;
+
+    /** Modo en el que se muestra un resultado de una operación. */
     final int MODE_RESULTADO = 1;
 
-    //Variables
+    /** Modo actual de la calculadora ({@link #MODE_ENTRADA} o {@link #MODE_RESULTADO}). */
     int modo;
+
+    /** Último dígito introducido por el usuario. */
     int digito;
+
+    /** Primer operando de la operación aritmética. */
     int valor1;
+
+    /** Segundo operando de la operación aritmética. */
     int valor2;
+
+    /** Símbolo de la operación pendiente de ejecutar ({@code "+"}, {@code "-"}, {@code "*"}, {@code "/"} o {@code "null"}). */
     String operacion;
+
+    /**
+     * Indica si el campo de texto debe reiniciarse antes de añadir el próximo dígito.
+     * Se activa tras mostrar un resultado o al seleccionar un operador.
+     */
     boolean inicializa_resultado;
 
+    /** Campo de texto SWT que muestra el número actual o el resultado de la operación. */
     private static Text texto_resultado;
 
+    /**
+     * Construye una nueva instancia de {@code Calculadora}.
+     * <p>
+     * Inicializa el estado interno de la calculadora y, opcionalmente,
+     * muestra la interfaz gráfica SWT.
+     * </p>
+     *
+     * @param gui {@code true} para mostrar la ventana gráfica; {@code false} para uso sin interfaz.
+     */
     public Calculadora(boolean gui) {
 
         //Inicialización de las variables.
@@ -35,6 +71,14 @@ public class Calculadora {
 
     }
 
+    /**
+     * Construye y muestra la ventana principal de la calculadora con todos sus botones.
+     * <p>
+     * Crea los botones numéricos (0-9), los botones de operación (+, -, *, /),
+     * el botón de igual (=) y el campo de texto de resultado, y abre el bucle
+     * de eventos SWT.
+     * </p>
+     */
     private void dibujaCalculadora() {
 
         Display display = Display.getDefault();
@@ -229,6 +273,13 @@ public class Calculadora {
         }
     }
 
+    /**
+     * Reinicia la calculadora a su estado inicial.
+     * <p>
+     * Establece {@link #operacion} a {@code "null"}, ambos operandos a {@code 0},
+     * el modo a {@link #MODE_ENTRADA} y activa la bandera {@link #inicializa_resultado}.
+     * </p>
+     */
     public void inicializa() {
         operacion = "null";
         valor1 = 0;
@@ -237,20 +288,46 @@ public class Calculadora {
         inicializa_resultado = true;
     }
 
-    public String getResultadoString (){
+    /**
+     * Devuelve el contenido actual del campo de texto de resultado como cadena.
+     *
+     * @return texto mostrado en la pantalla de la calculadora.
+     */
+    public String getResultadoString() {
         return texto_resultado.getText();
     }
 
-    public void setResultadoString(String s){
+    /**
+     * Establece el texto mostrado en la pantalla de la calculadora.
+     *
+     * @param s cadena que se mostrará en el campo de resultado.
+     */
+    public void setResultadoString(String s) {
         texto_resultado.setText(s);
     }
 
+    /**
+     * Devuelve el valor numérico entero mostrado actualmente en la pantalla.
+     *
+     * @return valor entero del texto de resultado.
+     * @throws NumberFormatException si el texto de la pantalla no es un número entero válido.
+     */
     public int getResultadoInt() {
         String resultado = texto_resultado.getText();
         return Integer.parseInt(resultado);
     }
 
-    public void anadeNuevoDigito(int digito){
+    /**
+     * Añade un nuevo dígito al número que se está introduciendo.
+     * <p>
+     * Si la bandera {@link #inicializa_resultado} está activa, limpia la pantalla antes
+     * de añadir el dígito. No se permite superar {@link #MAX_DIGITS} dígitos.
+     * Los ceros a la izquierda se eliminan automáticamente.
+     * </p>
+     *
+     * @param digito dígito a añadir (0-9).
+     */
+    public void anadeNuevoDigito(int digito) {
         if (inicializa_resultado)
             setResultadoString("");
 
@@ -268,6 +345,18 @@ public class Calculadora {
         inicializa_resultado = false;
     }
 
+    /**
+     * Registra un operador aritmético y, si ya había una operación pendiente,
+     * la ejecuta encadenando el resultado como primer operando.
+     * <p>
+     * Si no hay operación anterior ({@code operacion.equals("null")}), simplemente
+     * almacena el valor actual como {@link #valor1}. De lo contrario, calcula el
+     * resultado parcial y lo usa como nuevo {@link #valor1}.
+     * </p>
+     *
+     * @param new_operacion símbolo del operador seleccionado ({@code "+"}, {@code "-"},
+     *                      {@code "*"} o {@code "/"}).
+     */
     public void ejecutarOperador(String new_operacion) {
 
         int resultado;
@@ -290,6 +379,14 @@ public class Calculadora {
         operacion = new_operacion;
     }
 
+    /**
+     * Ejecuta la operación pendiente con el segundo operando actual y muestra el resultado.
+     * <p>
+     * Toma {@link #valor2} del campo de texto, calcula la operación con
+     * {@link #ejecutarOperacion()} y llama a {@link #muestraResultado(int)}.
+     * Tras mostrar el resultado, reinicia {@link #operacion} a {@code "null"}.
+     * </p>
+     */
     public void ejecutarIgual(){
         int resultado = 0;
 
@@ -300,6 +397,17 @@ public class Calculadora {
         operacion = "null";
     }
 
+    /**
+     * Calcula el resultado de la operación almacenada en {@link #operacion}
+     * utilizando {@link #valor1} y {@link #valor2}.
+     * <p>
+     * En caso de división por cero, muestra un diálogo de error, reinicia el estado
+     * interno y devuelve {@code 0}.
+     * </p>
+     *
+     * @return resultado entero de la operación aritmética, o {@code 0} si ocurre
+     *         una división por cero o la operación no es reconocida.
+     */
     public int ejecutarOperacion() {
         int resultado = 0;
 
@@ -330,13 +438,31 @@ public class Calculadora {
         return resultado;
     }
 
-    public void muestraResultado(int resultado){
+    /**
+     * Muestra el resultado en la pantalla y actualiza el estado de la calculadora.
+     * <p>
+     * Convierte {@code resultado} a cadena, lo establece en {@link #texto_resultado},
+     * almacena el valor en {@link #valor1}, cambia el modo a {@link #MODE_RESULTADO}
+     * y activa {@link #inicializa_resultado} para que el próximo dígito limpie la pantalla.
+     * </p>
+     *
+     * @param resultado valor entero que se mostrará como resultado de la operación.
+     */
+    public void muestraResultado(int resultado) {
         setResultadoString(Integer.toString(resultado));
         valor1 = resultado;
         modo = MODE_RESULTADO;
         inicializa_resultado = true;
     }
 
+    /**
+     * Punto de entrada principal de la aplicación.
+     * <p>
+     * Crea una instancia de {@code Calculadora} con la interfaz gráfica activada.
+     * </p>
+     *
+     * @param args argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String args[]) {
         Calculadora calculadora = new Calculadora(true);
     }
